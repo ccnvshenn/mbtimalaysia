@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI · 你是哪种人？</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f0f5fb;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px -15px rgba(0,20,40,0.12);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #1e2f3f;
+            letter-spacing: -0.5px;
+            border-left: 6px solid #5d82a8;
+            padding-left: 1.2rem;
+        }
+
+        .lang-toggle {
+            background: #eef2f7;
+            padding: 0.3rem;
+            border-radius: 40px;
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .lang-btn {
+            border: none;
+            background: transparent;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: #3d5068;
+            transition: 0.2s;
+        }
+
+        .lang-btn.active {
+            background: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.04);
+            color: #1e3a5f;
+            font-weight: 600;
+        }
+
+        .intro-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #2e405b;
+            margin-bottom: 1.5rem;
+            max-width: 800px;
+            background: #f9f9ff;
+            padding: 1.5rem;
+            border-radius: 24px;
+            border-left: 4px solid #ffaa33;
+        }
+
+        .start-btn {
+            background: #1e2f3f;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: 1rem;
+        }
+
+        .start-btn:hover {
+            background: #2d4055;
+            transform: scale(1.02);
+        }
+
+        .type-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .type-card {
+            background: #f9fcff;
+            border: 2px solid #e0e9f2;
+            border-radius: 20px;
+            padding: 1.2rem 0.8rem;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .type-card:hover {
+            border-color: #ffaa33;
+            background: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px -8px rgba(0,0,0,0.15);
+        }
+
+        .type-code {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1e2f3f;
+            letter-spacing: 1px;
+        }
+
+        .type-name {
+            font-size: 0.95rem;
+            color: #4f6b8a;
+            margin-top: 0.3rem;
+        }
+
+        .type-name-malaysia {
+            font-size: 0.9rem;
+            color: #ff9933;
+            font-weight: 500;
+            margin-top: 0.2rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            max-width: 500px;
+            width: 90%;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.5rem;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #8a9bb5;
+        }
+
+        .modal-type {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1e2f3f;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-desc {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #2e405b;
+            margin: 1rem 0;
+        }
+
+        .modal-traits {
+            background: #fff3e0;
+            border-radius: 20px;
+            padding: 1.2rem;
+            margin: 1.2rem 0;
+            border-left: 4px solid #ffaa33;
+        }
+
+        .modal-section {
+            margin-bottom: 1rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px dashed #ffaa33;
+        }
+
+        .modal-section:last-child {
+            border-bottom: none;
+        }
+
+        .progress {
+            background: #e9eef4;
+            border-radius: 60px;
+            padding: 0.3rem 1rem;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .question {
+            font-size: 1.4rem;
+            font-weight: 470;
+            margin-bottom: 2rem;
+            color: #1a2839;
+            background: #f5f9ff;
+            padding: 1.5rem;
+            border-radius: 24px;
+            border-left: 4px solid #ffaa33;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .option {
+            border: 2px solid #dde3ec;
+            border-radius: 60px;
+            padding: 1.2rem 2rem;
+            cursor: pointer;
+            transition: 0.15s;
+            font-size: 1.1rem;
+            background: white;
+        }
+
+        .option:hover {
+            background: #fff3e0;
+            border-color: #ffaa33;
+        }
+
+        .option.selected {
+            background: #ffe4cc;
+            border-color: #ff8800;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: white;
+            border: 2px solid #cbd5e2;
+            border-radius: 40px;
+            padding: 0.8rem 2rem;
+            font-size: 1rem;
+            font-weight: 520;
+            cursor: pointer;
+            min-width: 120px;
+        }
+
+        .nav-btn.primary {
+            background: #1e2f3f;
+            border-color: #1e2f3f;
+            color: white;
+        }
+
+        .nav-btn.primary:hover {
+            background: #2d4055;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .nav-btn.home-btn {
+            background: #fff3e0;
+            border-color: #ffaa33;
+            color: #b35f00;
+        }
+        .nav-btn.home-btn:hover {
+            background: #ffe4cc;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .result-type {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #1d3147;
+            margin: 1rem 0 0.5rem;
+        }
+
+        .result-desc {
+            font-size: 1.2rem;
+            color: #4a6b8a;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-malaysia {
+            background: #fff3e0;
+            border-radius: 30px;
+            padding: 1.2rem;
+            margin: 1.5rem 0;
+            font-size: 1.1rem;
+            border-left: 4px solid #ffaa33;
+            text-align: left;
+        }
+
+        .detail-link {
+            color: #b35f00;
+            text-decoration: underline;
+            cursor: pointer;
+            font-weight: 500;
+            display: inline-block;
+            margin: 0.5rem 0;
+        }
+
+        .footer {
+            text-align: center;
+            color: #6a7e98;
+            margin-top: 2rem;
+        }
+
+        .malaysia-badge {
+            display: inline-block;
+            background: #ffaa33;
+            color: #1e2f3f;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1 id="mainTitle">MBTI · 你是哪种人？ <span class="malaysia-badge">Malaysia版</span></h1>
+        <div class="lang-toggle">
+            <button class="lang-btn active" id="langCN">中文</button>
+            <button class="lang-btn" id="langEN">English</button>
+        </div>
+    </div>
+
+    <div id="introPage" class="card">
+        <div class="intro-text" id="introText">
+            <span style="font-size: 1.5rem;">🇲🇾 Adui，你来啦！</span><br><br>
+            这个MBTI测试可以帮你了解自己的性格type～<br>
+            <strong>总共40题罢了</strong>，一下子就可以做完✅<br>
+            做完后会显示你是16种人格的哪一种<br>
+            还可以看每个type的详细解释、合适职业、需要改善的缺点<br>
+            <span style="color: #ff8800;">Jom，试看啦！</span>
+        </div>
+        <button class="start-btn" id="startTestBtn">Mula 测试 →</button>
+        
+        <h2 style="margin: 2rem 0 1rem; color: #1e2f3f;" id="exploreTitle">16种人格 · 马来西亚式</h2>
+        <div class="type-grid" id="typeGrid"></div>
+    </div>
+
+    <div id="testPage" class="card hidden">
+        <div class="progress" id="progressDisplay">第 1 / 40 题</div>
+        <div class="question" id="questionText"></div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn" disabled>← 上一题</button>
+            <button class="nav-btn" id="nextBtn">下一题 →</button>
+            <button class="nav-btn home-btn" id="homeBtn">🏠 Balik 主页</button>
+            <button class="nav-btn primary hidden" id="submitBtn">Siap · 看结果</button>
+        </div>
+    </div>
+
+    <div id="resultPage" class="card hidden">
+        <div style="font-size: 1.1rem; color: #4f6b8a;">你的MBTI类型</div>
+        <div class="result-type" id="resultType">INFJ</div>
+        <div class="result-desc" id="resultDesc">引导者 · 洞察而理想主义</div>
+        
+        <div class="result-malaysia" id="malaysiaDesc">
+            <strong>🇲🇾 马来西亚式解读：</strong> 
+            <span id="malaysiaText">内心很多戏，看起来静静其实想很多</span>
+        </div>
+        
+        <!-- 只保留一个查看链接 -->
+        <p style="margin: 1.5rem 0;">
+            <span class="detail-link" id="viewFullAnalysis">🔍 查看职业建议 & 改善缺点</span>
+        </p>
+        
+        <button class="nav-btn" id="backToIntroBtn">← Balik 首页</button>
+        <button class="nav-btn primary" id="retestBtn">Test 多一次</button>
+    </div>
+
+    <div class="footer" id="footerNote">40题 · 马来西亚式 · 有职业建议 + 改善缺点</div>
+</div>
+
+<div id="typeModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close" id="modalClose">&times;</span>
+        <div class="modal-type" id="modalType">INFJ</div>
+        <div class="modal-desc" id="modalDesc">引导者 · 安静而神秘</div>
+        <div class="modal-traits" id="modalTraits"></div>
+    </div>
+</div>
+
+<script>
+(function() {
+    const malaysiaDescriptions = {
+        ISTJ: '很有规矩的人，做事kauting，不会乱来，最beh tahan人家不守时',
+        ISFJ: '很照顾人的type，喜欢帮人家，但有时候太nice被人占便宜',
+        INFJ: '内心很多戏，看起来静静其实想很多，喜欢想人生的meaning',
+        INTJ: '很聪明的type，什么都想plan好，觉得人家很笨的时候会显',
+        ISTP: '手很巧，喜欢自己动手做东西，不爱讲话但是很能解决问题',
+        ISFP: '艺术家的性格，喜欢美美的东西，不爱吵架，随遇而安',
+        INFP: '理想主义者，内心很多感受但是不大会讲，容易感动',
+        INTP: 'logic king，喜欢想东想西，讲话很直接不会转弯',
+        ESTP: '行动派，cincai就可以，喜欢玩喜欢刺激，闲不下来',
+        ESFP: 'party animal，有他在就不会冷场，大家都喜欢他',
+        ENFP: '很active的人，什么都喜欢参一脚，朋友很多，但三分钟热度',
+        ENTP: '喜欢辩论，讲什么都很有道理，其实只是想吵架',
+        ESTJ: '天生manager，喜欢安排人做事，beh tahan乱水',
+        ESFJ: '很热心，喜欢搞活动，care人家怎么看自己，怕人家不喜欢他',
+        ENFJ: '天生的领袖，很会讲话，可以影响很多人，但有的时候太理想',
+        ENTJ: 'bossy type，要人家听他的，很有野心，aim高高'
+    };
+
+    // 职业建议（去掉括号）
+    const careerSuggestions = {
+        ISTJ: '• 政府官员\n• 会计师\n• 警察\n• 银行经理\n• 数据分析师',
+        ISFJ: '• 护士\n• 幼儿园老师\n• 社工\n• 行政助理\n• 图书馆管理员',
+        INFJ: '• 心理咨询师\n• 作家\n• 大学讲师\n• 非营利组织\n• 人力资源顾问',
+        INTJ: '• 科学家\n• 工程师\n• 投资分析师\n• 程序员\n• 战略顾问',
+        ISTP: '• 工程师\n• 消防员\n• 飞机师\n• 法医\n• 摄影师',
+        ISFP: '• 设计师\n• 音乐家\n• 厨师\n• 花店老板\n• 美容师',
+        INFP: '• 作家\n• 心理咨询师\n• 翻译员\n• 平面设计\n• 社工',
+        INTP: '• 程序员\n• 大学教授\n• 科学家\n• 系统分析师\n• 哲学家',
+        ESTP: '• 销售员\n• 企业家\n• 警察\n• 导游\n• 房产经纪',
+        ESFP: '• 演员\n• 活动策划\n• 健身教练\n• 导游\n• 主持人',
+        ENFP: '• 记者\n• 创意总监\n• 市场营销\n• 心理学家\n• 演说家',
+        ENTP: '• 律师\n• 企业家\n• 产品经理\n• 风险投资\n• 发明家',
+        ESTJ: '• 项目经理\n• 银行经理\n• 学校校长\n• 军官\n• 企业高管',
+        ESFJ: '• 老师\n• 护士\n• 活动策划\n• 客户服务\n• 人力资源',
+        ENFJ: '• 培训师\n• 心理咨询师\n• 政治家\n• 非营利组织\n• 老师',
+        ENTJ: '• CEO\n• 企业家\n• 律师\n• 风险投资人\n• 政治领袖'
+    };
+
+    // 缺点建议（去掉括号）
+    const improvementSuggestions = {
+        ISTJ: '• 太固执，不接受新想法\n• 忽略他人感受\n• 完美主义导致压力\n• 不喜欢改变',
+        ISFJ: '• 太在意别人看法\n• 难以拒绝别人\n• 不喜欢改变\n• 容易被人占便宜',
+        INFJ: '• 太理想化，容易失望\n• 想太多，行动慢\n• 不善于处理冲突\n• 容易累',
+        INTJ: '• 说话太直接\n• 容易显摆\n• 社交能力弱\n• 工作狂',
+        ISTP: '• 太冷淡\n• 三分钟热度\n• 不喜欢承诺\n• 独来独往',
+        ISFP: '• 太敏感\n• 做事随性\n• 不善于理财\n• 回避冲突',
+        INFP: '• 太理想主义\n• 容易被人占便宜\n• 不切实际\n• 想太多',
+        INTP: '• 想多做少\n• 社交尴尬\n• 讲话太直\n• 拖延症',
+        ESTP: '• 太冲动\n• 不负责任\n• 容易厌倦\n• 讲话伤人',
+        ESFP: '• 太爱玩\n• 回避问题\n• 没规划\n• 花钱如流水',
+        ENFP: '• 三分钟热度\n• 情绪化\n• 容易受骗\n• 不专注',
+        ENTP: '• 太好辩\n• 挑战权威\n• 说话不经过大脑\n• 不持久',
+        ESTJ: '• 太霸道\n• 控制欲强\n• 不擅长感情\n• 脾气臭',
+        ESFJ: '• 太在意别人\n• 过度讨好\n• 害怕批评\n• 八卦',
+        ENFJ: '• 爱管闲事\n• 忽略自己\n• 容易 burnout\n• 太相信人',
+        ENTJ: '• 太强势\n• 没耐心\n• 不体谅人\n• 工作狂'
+    };
+
+    // 完整英文翻译
+    const translations = {
+        cn: {
+            mainTitle: 'MBTI · 你是哪种人？',
+            intro: 'Adui，你来啦！\n\n这个MBTI测试可以帮你了解自己的性格type～\n总共40题罢了，一下子就可以做完✅\n做完后会显示你是16种人格的哪一种\n还可以看每个type的详细解释、合适职业、需要改善的缺点\nJom，试看啦！',
+            exploreTitle: '16种人格 · 马来西亚式',
+            startBtn: 'Mula 测试 →',
+            prev: '← 上一题',
+            next: '下一题 →',
+            submit: 'Siap · 看结果',
+            back: '← Balik 首页',
+            retest: 'Test 多一次',
+            footer: '40题 · 马来西亚式 · 有职业建议 + 改善缺点',
+            resultHint: '你的MBTI类型',
+            viewFull: '🔍 查看职业建议 & 改善缺点',
+            homeConfirm: 'Adui，确定要回到主页？进度会不见喔',
+            malaysiaLabel: '🇲🇾 马来西亚式解读：',
+            careerLabel: '💼 合适职业：',
+            improvementLabel: '⚠️ 需要改善的缺点：',
+            typeNames: {
+                ISTJ: '尽责务实者', ISFJ: '守护者', INFJ: '引导者', INTJ: '战略家',
+                ISTP: '巧匠', ISFP: '艺术家', INFP: '治愈者', INTP: '逻辑家',
+                ESTP: '行动派', ESFP: '表演者', ENFP: '启发者', ENTP: '辩论家',
+                ESTJ: '管理者', ESFJ: '关怀者', ENFJ: '教育家', ENTJ: '统帅'
+            },
+            typeDescs: {
+                ISTJ: '安静、严肃，通过全面性和可靠性获得成功。务实、有秩序、讲逻辑、重事实。',
+                ISFJ: '安静、友好、负责任。勤勉奉献，关注他人感受，注重细节。',
+                INFJ: '寻求思想、关系和物质财产的意义。理想主义，对人有很强的洞察力。',
+                INTJ: '有独创性的思想，有强大的动力实现目标。果断、富有远见。',
+                ISTP: '宽容、灵活，善于分析。对原因和结果感兴趣，擅长动手操作。',
+                ISFP: '害羞、敏感，温和而友善。珍视内心和谐，喜欢活在当下。',
+                INFP: '理想主义，忠于自己的价值观。好奇，善于理解他人。',
+                INTP: '沉默寡言，特别喜欢理论和抽象概念。善于逻辑分析。',
+                ESTP: '灵活、精力充沛，注重当下。善于解决问题，喜欢行动。',
+                ESFP: '外向、友善，热爱生活。善于交际，享受与他人相处。',
+                ENFP: '热情、有创造力，认为生活充满可能性。善于与人沟通。',
+                ENTP: '聪明、好奇，喜欢挑战。善于理解他人，喜欢辩论。',
+                ESTJ: '务实、注重事实，善于管理。责任心强，重视传统。',
+                ESFJ: '热心、爱交际，善于合作。责任感强，乐于助人。',
+                ENFJ: '热情、负责，善于鼓励他人。有魅力，关心他人成长。',
+                ENTJ: '果断、坦率，善于领导。喜欢长远规划，追求效率。'
+            }
+        },
+        en: {
+            mainTitle: 'MBTI · Personality Test',
+            intro: '🇲🇾 Welcome to Malaysia-style MBTI!\n\n40 simple questions to discover your personality type.\nAfter completing, you will see your 16 personality type,\nincluding career suggestions and areas for improvement.\nJom, try it!',
+            exploreTitle: '16 Personality Types',
+            startBtn: 'Start Test →',
+            prev: '← Previous',
+            next: 'Next →',
+            submit: 'Submit · View Result',
+            back: '← Back to Home',
+            retest: 'Retest',
+            footer: '40 questions · Malaysia style',
+            resultHint: 'Your MBTI Type',
+            viewFull: '🔍 View Career & Improvement',
+            homeConfirm: 'Go back to home? Progress will be lost.',
+            malaysiaLabel: '🇲🇾 Malaysia Style:',
+            careerLabel: '💼 Suitable Careers:',
+            improvementLabel: '⚠️ Areas to Improve:',
+            typeNames: {
+                ISTJ: 'The Inspector', ISFJ: 'The Protector', INFJ: 'The Advocate', INTJ: 'The Architect',
+                ISTP: 'The Crafter', ISFP: 'The Artist', INFP: 'The Healer', INTP: 'The Thinker',
+                ESTP: 'The Persuader', ESFP: 'The Performer', ENFP: 'The Champion', ENTP: 'The Debater',
+                ESTJ: 'The Supervisor', ESFJ: 'The Caregiver', ENFJ: 'The Teacher', ENTJ: 'The Commander'
+            },
+            typeDescs: {
+                ISTJ: 'Quiet, serious, success by thoroughness and reliability. Practical, orderly, logical.',
+                ISFJ: 'Quiet, friendly, responsible. Dedicated, attentive to others\' feelings.',
+                INFJ: 'Seek meaning in ideas, relationships. Idealistic, insightful about people.',
+                INTJ: 'Original thinkers with strong drive. Decisive, visionary.',
+                ISTP: 'Tolerant, flexible, analytical. Interested in cause and effect.',
+                ISFP: 'Shy, sensitive, gentle. Value inner harmony, live in the moment.',
+                INFP: 'Idealistic, loyal to values. Curious, understanding of others.',
+                INTP: 'Quiet, interested in theories and abstractions. Logical.',
+                ESTP: 'Flexible, energetic, action-oriented. Good problem solvers.',
+                ESFP: 'Outgoing, friendly, love life. Sociable, enjoy with others.',
+                ENFP: 'Enthusiastic, creative, see life as possibilities. Good communicators.',
+                ENTP: 'Smart, curious, like challenges. Enjoy debate.',
+                ESTJ: 'Practical, fact-minded, good at managing. Responsible.',
+                ESFJ: 'Warm, sociable, cooperative. Strong sense of duty.',
+                ENFJ: 'Warm, responsible, encouraging. Charismatic.',
+                ENTJ: 'Decisive, frank, good at leading. Long-term planning.'
+            }
+        }
+    };
+
+    let currentLang = 'cn';
+    let currentType = null;
+    let answers = new Array(40).fill(null);
+    let currentIdx = 0;
+
+    const questions = [
+        { text: { cn: '喝茶喝完一轮，你还可以继续下一轮？还是一轮就beh tahan想回家睡觉？', en: 'After a party, do you feel energized or need alone time?' }, dim: 'EI' },
+        { text: { cn: '你比较厉害记人家的样貌？还是名字一听就记住？', en: 'Do you remember faces better, or names?' }, dim: 'SN' },
+        { text: { cn: '做决定时，你比较多用头脑想？还是跟着感觉走？', en: 'Decisions based on logic or personal feelings?' }, dim: 'TF' },
+        { text: { cn: '你比较喜欢plan好晒先？还是cincai啦到了再算？', en: 'Prefer planning ahead or going with the flow?' }, dim: 'JP' },
+        { text: { cn: '聊天时你喜欢讲大道理？还是讲实际的东西？', en: 'Talk about abstract ideas or concrete experiences?' }, dim: 'SN' },
+        { text: { cn: '你比较常想自己的事？还是关注外面发生什么事？', en: 'Focus more on inner world or external events?' }, dim: 'EI' },
+        { text: { cn: '朋友伤心时，你会给建议叫他怎样做？还是陪他听他讲？', en: 'When a friend is sad, give advice or comfort?' }, dim: 'TF' },
+        { text: { cn: '你的桌子时常整整齐齐？还是像垃圾堆（乱中有序）这样？', en: 'Like your desk tidy or messy?' }, dim: 'JP' },
+        { text: { cn: '你比较容易被新鲜的点子吸引？还是实际的事实？', en: 'Drawn to novel ideas or specific facts?' }, dim: 'SN' },
+        { text: { cn: '一群人mamak时你比较多话？还是静静听人家讲？', en: 'Speak up in group or observe quietly?' }, dim: 'EI' },
+        { text: { cn: '你觉得做事情要跟规矩？还是看爽不爽最重要？', en: 'Judge by principles or by impact on people?' }, dim: 'TF' },
+        { text: { cn: '你喜欢有deadline压着做？还是自由安排慢慢来？', en: 'Prefer clear deadlines or open schedule?' }, dim: 'JP' },
+        { text: { cn: '你的灵感来自突然"叮"一声？还是慢慢整出来的？', en: 'Insights from intuition or experience?' }, dim: 'SN' },
+        { text: { cn: '认识新朋友，通常是你先开口？还是等人家来认识你？', en: 'Usually start conversation with strangers?' }, dim: 'EI' },
+        { text: { cn: '人家觉得你比较理性？还是比较感性？', en: 'More rational or emotional?' }, dim: 'TF' },
+        { text: { cn: '去旅行你会plan到清清楚楚？还是到了那边才看？', en: 'Plan trip in detail or decide later?' }, dim: 'JP' },
+        { text: { cn: '看画展，你在意画家怎样画？还是整幅画给你的感觉？', en: 'Art: technique or overall feeling?' }, dim: 'SN' },
+        { text: { cn: '周末喜欢约一大班朋友？还是自己一个人爽？', en: 'Weekend with friends or alone?' }, dim: 'EI' },
+        { text: { cn: '人家常夸你头脑冷静？还是你很会体谅人？', en: 'Praised for clear head or empathy?' }, dim: 'TF' },
+        { text: { cn: '你喜欢写to-do list然后划掉？', en: 'Like to make and check lists?' }, dim: 'JP' },
+        { text: { cn: '你讲话喜欢转来转去？还是straight to the point？', en: 'Speak with metaphors or directly?' }, dim: 'SN' },
+        { text: { cn: '在人多的地方，你越玩越high？还是想balik料？', en: 'In crowds, energized or want to leave?' }, dim: 'EI' },
+        { text: { cn: '吵架时，你更想分出对错？还是收在心李好？', en: 'Argue to find truth or avoid conflict?' }, dim: 'TF' },
+        { text: { cn: '你习惯东西用完放回原位？还是喜欢哪里放哪里？', en: 'Put things back or leave around?' }, dim: 'JP' },
+        { text: { cn: '你相信自己的直觉？还是相信数据？', en: 'Trust gut feeling or verified data?' }, dim: 'SN' },
+        { text: { cn: '做工时你喜欢旁边有人一起做？还是一个人静静做？', en: 'Work with others or alone?' }, dim: 'EI' },
+        { text: { cn: '人家跟你诉苦，你会先分析原因？还是先安慰？', en: 'When told a problem, analyze or comfort first?' }, dim: 'TF' },
+        { text: { cn: '你喜欢每天做同样的事？还是每天不一样？', en: 'Like routine or improvise?' }, dim: 'JP' },
+        { text: { cn: '你容易被未来的可能性打动？还是现在有的就够了？', en: 'Moved by future possibilities or present reality?' }, dim: 'SN' },
+        { text: { cn: '你讲话是快快那种？还是慢慢想慢慢讲？', en: 'Speak fast or slow?' }, dim: 'EI' },
+        { text: { cn: '选择时，你问"合理吗"？还是问"感觉对吗"？', en: 'Choose by "is it logical?" or "does it feel right?"' }, dim: 'TF' },
+        { text: { cn: '你时常迟到？还是早到？', en: 'Often late or early?' }, dim: 'JP' },
+        { text: { cn: '做梦会给你灵感吗？', en: 'Dreams inspire you?' }, dim: 'SN' },
+        { text: { cn: '你容易跟陌生人聊起来吗？', en: 'Easy to chat with strangers?' }, dim: 'EI' },
+        { text: { cn: '你觉得自己比较公正？还是比较仁慈？', en: 'More fair or more merciful?' }, dim: 'TF' },
+        { text: { cn: '你喜欢生活时刻在变？还是一成不变？', en: 'Prefer change or stability?' }, dim: 'JP' },
+        { text: { cn: '学新东西你喜欢先读theory？还是直接动手做？', en: 'Learn by theory or hands-on?' }, dim: 'SN' },
+        { text: { cn: '社交后你需要一个人静静充电？', en: 'Need alone time after socializing?' }, dim: 'EI' },
+        { text: { cn: '你觉得事实比较重要？还是人情比较重要？', en: 'Facts more important than personal bonds?' }, dim: 'TF' },
+        { text: { cn: '你时常last minute才做东西？', en: 'Leave things to last minute?' }, dim: 'JP' }
+    ];
+
+    const options = {
+        EI: { cn: ['可以继续下一轮', 'beh tahan想回家'], en: ['Can continue', 'Want to go home'] },
+        SN: { cn: ['记得样貌', '记得名字'], en: ['Remember faces', 'Remember names'] },
+        TF: { cn: ['用头脑想', '跟着感觉'], en: ['Use logic', 'Follow feelings'] },
+        JP: { cn: ['plan好晒先', 'cincai啦'], en: ['Plan first', 'Go with flow'] },
+        SN2: { cn: ['喜欢讲大道理', '讲实际东西'], en: ['Abstract ideas', 'Practical things'] },
+        EI2: { cn: ['想自己的事', '注意外面'], en: ['Inner world', 'External events'] },
+        TF2: { cn: ['给建议', '听他讲'], en: ['Give advice', 'Listen'] },
+        JP2: { cn: ['整整齐齐', '乱中有序'], en: ['Tidy', 'Organized mess'] },
+        SN3: { cn: ['新奇idea', '实际事实'], en: ['New ideas', 'Facts'] },
+        EI3: { cn: ['比较多话', '静静看'], en: ['Talkative', 'Quiet observer'] },
+        TF3: { cn: ['跟规矩', '人爽就好'], en: ['Follow rules', 'People first'] },
+        JP3: { cn: ['有deadline', '自由安排'], en: ['With deadline', 'Free schedule'] },
+        SN4: { cn: ['突然"叮"一声', '慢慢做'], en: ['Sudden inspiration', 'Step by step'] },
+        EI4: { cn: ['我先开口', '人家来认识我'], en: ['I start', 'They approach me'] },
+        TF4: { cn: ['理性', '感性'], en: ['Rational', 'Emotional'] },
+        JP4: { cn: ['plan清楚', '到了再说'], en: ['Plan clearly', 'Decide later'] },
+        SN5: { cn: ['画家怎样画', '整幅画感觉'], en: ['Technique', 'Overall feeling'] },
+        EI5: { cn: ['一大班朋友', '自己一个人'], en: ['Group of friends', 'Alone'] },
+        TF5: { cn: ['头脑冷静', '很会体谅'], en: ['Clear-headed', 'Understanding'] },
+        JP5: { cn: ['喜欢写list', '不写'], en: ['Like lists', 'No lists'] },
+        SN6: { cn: ['转来转去', '直直讲'], en: ['Indirect', 'Straight to point'] },
+        EI6: { cn: ['越玩越high', '想静静'], en: ['Get energized', 'Want quiet'] },
+        TF6: { cn: ['分出对错', '不要吵'], en: ['Find truth', 'Avoid conflict'] },
+        JP6: { cn: ['放回原位', '哪里放哪里'], en: ['Put back', 'Leave anywhere'] },
+        SN7: { cn: ['相信直觉', '相信数据'], en: ['Trust intuition', 'Trust data'] },
+        EI7: { cn: ['旁边有人', '一个人'], en: ['With others', 'Alone'] },
+        TF7: { cn: ['分析原因', '先安慰'], en: ['Analyze', 'Comfort first'] },
+        JP7: { cn: ['每天一样', '每天不一样'], en: ['Same routine', 'Different daily'] },
+        SN8: { cn: ['未来可能性', '现在就够'], en: ['Future possibilities', 'Present is enough'] },
+        EI8: { cn: ['讲话快快', '慢慢讲'], en: ['Speak fast', 'Speak slow'] },
+        TF8: { cn: ['合理吗', '感觉对吗'], en: ['Is it logical?', 'Does it feel right?'] },
+        JP8: { cn: ['时常迟到', '早到'], en: ['Often late', 'Early'] },
+        SN9: { cn: ['会', '不会'], en: ['Yes', 'No'] },
+        EI9: { cn: ['容易聊', '不容易'], en: ['Easy to chat', 'Not easy'] },
+        TF9: { cn: ['公正', '仁慈'], en: ['Fair', 'Merciful'] },
+        JP9: { cn: ['喜欢变化', '喜欢稳定'], en: ['Like change', 'Like stability'] },
+        SN10: { cn: ['先读theory', '直接做'], en: ['Read theory', 'Hands-on'] },
+        EI10: { cn: ['需要充电', '不需要'], en: ['Need recharge', 'No need'] },
+        TF10: { cn: ['事实重要', '人情重要'], en: ['Facts matter', 'Relationships matter'] },
+        JP10: { cn: ['last minute', '早做完'], en: ['Last minute', 'Finish early'] }
+    };
+
+    const optionKeys = [
+        'EI','SN','TF','JP','SN2','EI2','TF2','JP2','SN3','EI3',
+        'TF3','JP3','SN4','EI4','TF4','JP4','SN5','EI5','TF5','JP5',
+        'SN6','EI6','TF6','JP6','SN7','EI7','TF7','JP7','SN8','EI8',
+        'TF8','JP8','SN9','EI9','TF9','JP9','SN10','EI10','TF10','JP10'
+    ];
+
+    const introPage = document.getElementById('introPage');
+    const testPage = document.getElementById('testPage');
+    const resultPage = document.getElementById('resultPage');
+    const typeGrid = document.getElementById('typeGrid');
+    const modal = document.getElementById('typeModal');
+    const modalType = document.getElementById('modalType');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalTraits = document.getElementById('modalTraits');
+    const modalClose = document.getElementById('modalClose');
+
+    function renderTypeGrid() {
+        const types = ['ISTJ','ISFJ','INFJ','INTJ','ISTP','ISFP','INFP','INTP','ESTP','ESFP','ENFP','ENTP','ESTJ','ESFJ','ENFJ','ENTJ'];
+        const t = translations[currentLang];
+        typeGrid.innerHTML = types.map(type => `
+            <div class="type-card" data-type="${type}">
+                <div class="type-code">${type}</div>
+                <div class="type-name">${t.typeNames[type]}</div>
+                <div class="type-name-malaysia">🇲🇾 ${malaysiaDescriptions[type].substring(0, 20)}...</div>
+            </div>
+        `).join('');
+        
+        document.querySelectorAll('.type-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const type = card.dataset.type;
+                showTypeDetail(type);
+            });
+        });
+    }
+
+    function showTypeDetail(type) {
+        const t = translations[currentLang];
+        modalType.innerText = type;
+        modalDesc.innerText = t.typeDescs[type];
+        
+        modalTraits.innerHTML = `
+            <div class="modal-section">
+                <strong>${t.malaysiaLabel}</strong><br>
+                ${malaysiaDescriptions[type]}
+            </div>
+            <div class="modal-section">
+                <strong>${t.careerLabel}</strong><br>
+                ${careerSuggestions[type].replace(/\n/g, '<br>')}
+            </div>
+            <div class="modal-section">
+                <strong>${t.improvementLabel}</strong><br>
+                ${improvementSuggestions[type].replace(/\n/g, '<br>')}
+            </div>
+        `;
+        modal.style.display = 'flex';
+        currentType = type;
+    }
+
+    modalClose.addEventListener('click', () => {
+        modal.style.display = 'none';
+    });
+    
+    window.addEventListener('click', (e) => {
+        if (e.target === modal) modal.style.display = 'none';
+    });
+
+    document.getElementById('langCN').addEventListener('click', () => {
+        if (currentLang === 'cn') return;
+        currentLang = 'cn';
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('langCN').classList.add('active');
+        updateUILang();
+        renderTypeGrid();
+        if (!testPage.classList.contains('hidden')) renderQuestion();
+    });
+
+    document.getElementById('langEN').addEventListener('click', () => {
+        if (currentLang === 'en') return;
+        currentLang = 'en';
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('langEN').classList.add('active');
+        updateUILang();
+        renderTypeGrid();
+        if (!testPage.classList.contains('hidden')) renderQuestion();
+    });
+
+    function updateUILang() {
+        const t = translations[currentLang];
+        document.getElementById('mainTitle').innerHTML = `MBTI · 你是哪种人？ <span class="malaysia-badge">Malaysia版</span>`;
+        document.getElementById('introText').innerHTML = t.intro.replace(/\n/g, '<br>');
+        document.getElementById('exploreTitle').innerText = t.exploreTitle;
+        document.getElementById('startTestBtn').innerText = t.startBtn;
+        document.getElementById('prevBtn').innerText = t.prev;
+        document.getElementById('nextBtn').innerText = t.next;
+        document.getElementById('submitBtn').innerText = t.submit;
+        document.getElementById('backToIntroBtn').innerText = t.back;
+        document.getElementById('retestBtn').innerText = t.retest;
+        document.getElementById('footerNote').innerText = t.footer;
+        document.getElementById('viewFullAnalysis').innerHTML = t.viewFull;
+    }
+
+    document.getElementById('startTestBtn').addEventListener('click', () => {
+        introPage.classList.add('hidden');
+        testPage.classList.remove('hidden');
+        resultPage.classList.add('hidden');
+        answers = new Array(40).fill(null);
+        currentIdx = 0;
+        renderQuestion();
+    });
+
+    document.getElementById('backToIntroBtn').addEventListener('click', () => {
+        introPage.classList.remove('hidden');
+        testPage.classList.add('hidden');
+        resultPage.classList.add('hidden');
+    });
+
+    document.getElementById('retestBtn').addEventListener('click', () => {
+        introPage.classList.add('hidden');
+        testPage.classList.remove('hidden');
+        resultPage.classList.add('hidden');
+        answers = new Array(40).fill(null);
+        currentIdx = 0;
+        renderQuestion();
+    });
+
+    document.getElementById('homeBtn').addEventListener('click', () => {
+        const t = translations[currentLang];
+        if (confirm(t.homeConfirm)) {
+            introPage.classList.remove('hidden');
+            testPage.classList.add('hidden');
+            resultPage.classList.add('hidden');
+            answers = new Array(40).fill(null);
+            currentIdx = 0;
+        }
+    });
+
+    function renderQuestion() {
+        const q = questions[currentIdx];
+        const key = optionKeys[currentIdx];
+        const dim = q.dim;
+        const t = translations[currentLang];
+        
+        document.getElementById('questionText').innerText = `${currentIdx+1}. ${q.text[currentLang]}`;
+        
+        let leftVal, rightVal;
+        if (dim === 'EI') { leftVal = 'E'; rightVal = 'I'; }
+        else if (dim === 'SN') { leftVal = 'S'; rightVal = 'N'; }
+        else if (dim === 'TF') { leftVal = 'T'; rightVal = 'F'; }
+        else { leftVal = 'J'; rightVal = 'P'; }
+        
+        const opt = options[key][currentLang];
+        
+        document.getElementById('optionsContainer').innerHTML = `
+            <div class="option ${answers[currentIdx] === leftVal ? 'selected' : ''}" data-value="${leftVal}">${opt[0]}</div>
+            <div class="option ${answers[currentIdx] === rightVal ? 'selected' : ''}" data-value="${rightVal}">${opt[1]}</div>
+        `;
+        
+        document.querySelectorAll('.option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+                answers[currentIdx] = opt.dataset.value;
+            });
+        });
+        
+        document.getElementById('progressDisplay').innerText = 
+            currentLang==='cn' ? `第 ${currentIdx+1} / 40 题` : `Q${currentIdx+1}/40`;
+        
+        document.getElementById('prevBtn').disabled = currentIdx === 0;
+        
+        if (currentIdx === 39) {
+            document.getElementById('nextBtn').classList.add('hidden');
+            document.getElementById('submitBtn').classList.remove('hidden');
+        } else {
+            document.getElementById('nextBtn').classList.remove('hidden');
+            document.getElementById('submitBtn').classList.add('hidden');
+        }
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+        if (currentIdx > 0) {
+            currentIdx--;
+            renderQuestion();
+        }
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+        if (currentIdx < 39) {
+            currentIdx++;
+            renderQuestion();
+        }
+    });
+
+    document.getElementById('submitBtn').addEventListener('click', () => {
+        for (let i = 0; i < 40; i++) {
+            if (answers[i] === null) {
+                alert(currentLang==='cn' ? `Adui，第 ${i+1} 题还没有答！` : `Please answer question ${i+1}`);
+                currentIdx = i;
+                renderQuestion();
+                return;
+            }
+        }
+        
+        let counts = {E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0};
+        for (let a of answers) counts[a]++;
+        
+        const type = (counts.E >= counts.I ? 'E' : 'I') +
+                     (counts.S >= counts.N ? 'S' : 'N') +
+                     (counts.T >= counts.F ? 'T' : 'F') +
+                     (counts.J >= counts.P ? 'J' : 'P');
+        
+        const t = translations[currentLang];
+        document.getElementById('resultType').innerText = type;
+        document.getElementById('resultDesc').innerText = t.typeNames[type] + ' · ' + t.typeDescs[type].substring(0, 30) + '...';
+        document.getElementById('malaysiaText').innerText = malaysiaDescriptions[type];
+        
+        document.getElementById('viewFullAnalysis').onclick = () => showTypeDetail(type);
+        
+        testPage.classList.add('hidden');
+        resultPage.classList.remove('hidden');
+    });
+
+    renderTypeGrid();
+    updateUILang();
+})();
+</script>
+</body>
+</html>
